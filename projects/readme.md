@@ -12,7 +12,8 @@ This directory holds time-boxed implementation phases delivered to supervisors e
 | Phase | Summary | Status |
 |---|---|---|
 | [01-demo-20261112](./01-demo-20261112/README.md) | `.pbm` demo (`dominant-peaks.pbm`), Claude prompt & explanations, and Nov 12 meeting presentation | Completed |
-| [02-pedit-cli-and-viewer](./02-pedit-cli-and-viewer/doc/readme.md) | `pedit` CLI & PDF Problem Viewer | Ready for Demo |
+| [02-pedit-cli-and-viewer](./02-pedit-cli-and-viewer/README.md) | `pedit` CLI & PDF Problem Viewer (MVP) | MVP Ready (Dec 4 Meeting) |
+| `03-final-pedit-release` | Full-featured `pedit` CLI & PDF Viewer | Planned (Final Phase — due Dec 13, 2026) |
 
 ## Policies
 

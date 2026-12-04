@@ -20,7 +20,7 @@
 When Simin opens a new chat and asks you to read this file:
 
 1. **Study new inputs:** Read the latest meeting notes in `resources/original-info-from-professors/` and any relevant files in `resources/` (never modify `resources/`).
-2. **Next Week Final Phase (`Phase 03`):** Completing the full `pedit` CLI and Problem PDF Viewer is scheduled for next week as the final phase, starting from [`projects/02-pedit-cli-and-viewer/doc/next-week-todo.md`](../../projects/02-pedit-cli-and-viewer/doc/next-week-todo.md).
+2. **Next Week Final Phase (`Phase 03`, due 2026-12-13):** Completing the full `pedit` CLI and Problem PDF Viewer is scheduled for completion by **December 13, 2026** (next meeting before Dec 13), following the roadmap in [`projects/02-pedit-cli-and-viewer/README.md`](../../projects/02-pedit-cli-and-viewer/README.md).
 3. **Update project state:** Record new decisions, next focus, and the new phase row in [Project State](../project-state/state.md).
 4. **Plan in `projects/`:** Create the next numbered phase folder under `projects/` (e.g. `projects/03/` or feature subfolders) with concise `readme.md` plans explaining what will be built first.
 5. **Wait for approval:** Present the plan (via the AI log) and **wait for Simin's confirmation or tweaks** before writing implementation code.

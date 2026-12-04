@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pedit CLI &amp; Problem PDF Viewer</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cli-section {
+      max-width: 1280px;
+      margin: 1rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+
+    .cli-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .cli-top h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.05rem;
+    }
+
+    .cli-top p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .cli-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.9rem;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.8rem 0.95rem;
+      background: #f6f8fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.6rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f6f8fa;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-top: 0.75rem;
+    }
+
+    .viewer-section {
+      max-width: 1280px;
+      margin: 0 auto 1.5rem;
+      padding: 0 1rem;
+    }
+
+    .viewer-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 78vh;
+      min-height: 540px;
+    }
+
+    .viewer-bar {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: #f8fafc;
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 0;
+    }
+
+    aside {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface);
+    }
+
+    .source-bar {
+      padding: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .source-path {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: var(--text);
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .search-box {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    .problem-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.4rem;
+    }
+
+    .prob-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0.5rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 0.2rem;
+    }
+
+    .prob-item:hover {
+      background: var(--bg);
+    }
+
+    .prob-item.active {
+      background: var(--accent-soft);
+      border-color: #54aeff;
+    }
+
+    .prob-title {
+      font-weight: 600;
+      font-size: 0.88rem;
+      display: block;
+    }
+
+    .prob-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.15rem;
+      gap: 0.35rem;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .toolbar {
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    button.btn,
+    a.btn,
+    label.btn {
+      padding: 0.38rem 0.72rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    button.btn.primary,
+    a.btn.primary,
+    label.btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      border-bottom: 1px solid var(--border);
+      padding: 0 0.9rem;
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 0.8rem;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content iframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .content pre {
+      flex: 1;
+      overflow: auto;
+    }
+
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      max-width: 460px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .cli-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 240px 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1><code>pedit</code> CLI &amp; Problem PDF Viewer <span class="badge" id="modeBadge">Loading...</span></h1>
+    <div class="group">
+      <a class="btn primary" href="./pedit.tar.gz" download>Download CLI (pedit.tar.gz)</a>
+      <a class="btn" href="#viewer">Jump to PDF Viewer</a>
+    </div>
+  </header>
+
+  <section class="cli-section">
+    <div class="card">
+      <div class="cli-top">
+        <div>
+          <h2><code>pedit</code> CLI — AI Problem Editor on Top of Unmodified <code>jtk</code></h2>
+          <p>Uses OpenRouter (default <code>openai/gpt-4o-mini</code>), hidden Jutge specs/skills, and closed-loop
+            <code>jtk</code> verification (never writes <code>*.cor</code>).
+          </p>
+        </div>
+        <div class="group">
+          <a class="btn primary" href="./pedit.tar.gz" download>Download CLI (pedit.tar.gz)</a>
+        </div>
+      </div>
+
+      <details>
+        <summary>Quickstart Commands (CLI + Local Viewer)</summary>
+        <div class="cli-grid">
+          <pre>cd ~/Downloads/pedit &amp;&amp; bun install
+bun run src/index.ts --help
+bun run src/index.ts list --dir .. --json
+bun run src/index.ts viewer --dir .. --port 3456</pre>
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th><code>jtk</code> (Unchanged)</th>
+                <th><code>pedit</code> (New CLI)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Role</strong></td>
+                <td>Build, test, PDF, lint, upload</td>
+                <td>AI problem editor + viewer</td>
+              </tr>
+              <tr>
+                <td><strong>Model</strong></td>
+                <td>Fixed Jutge API</td>
+                <td>OpenRouter (<code>openai/gpt-4o-mini</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Prompts</strong></td>
+                <td>Hardcoded</td>
+                <td>Hidden <code>spec/</code> &amp; <code>skills/</code></td>
+              </tr>
+              <tr>
+                <td><strong>Loop</strong></td>
+                <td>One-shot</td>
+                <td>Closed-loop <code>jtk</code> retries</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="viewer-section" id="viewer">
+    <div class="viewer-shell">
+      <div class="viewer-bar">
+        <strong>Problem PDF Viewer</strong>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="source-bar" id="dropZone">
+            <div>
+              <span>Opened folder:</span>
+              <div class="source-path" id="sourceLabel">-</div>
+            </div>
+            <div class="group">
+              <button class="btn primary" id="openLocalPbmBtn" type="button">Open .pbm from PC</button>
+              <button class="btn" id="clearLocalPbmBtn" type="button" hidden>Clear</button>
+              <input id="localPbmPicker" type="file" webkitdirectory directory multiple hidden />
+            </div>
+            <small style="color:var(--muted);">Tip: Drag &amp; drop a <code>.pbm</code> folder here to open with zero prompts (nothing is uploaded).</small>
+          </div>
+          <div class="search-box">
+            <input id="searchInput" type="search" placeholder="Filter .pbm problems..." />
+          </div>
+          <div class="problem-list" id="problemList"></div>
+        </aside>
+
+        <main>
+          <div class="toolbar">
+            <div class="group">
+              <strong id="selectedTitle">Select a .pbm problem</strong>
+              <div class="group" id="langButtons"></div>
+            </div>
+            <div class="group" id="actionButtons">
+              <a class="btn" id="openPdfLink" href="#" target="_blank" hidden>Open PDF</a>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="pdf">PDF Statement</button>
+            <button class="tab" data-tab="tex">LaTeX</button>
+            <button class="tab" data-tab="solution">Solution</button>
+          </div>
+
+          <div class="content" id="contentArea">
+            <div class="empty">Select a problem folder on the left, or click <strong>Open .pbm from PC</strong> to view
+              any local <code>.pbm</code> folder directly in your browser.</div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const state = {
+      mode: 'static',
+      sourceLabel: '-',
+      problems: [],
+      selected: null,
+      lang: null,
+      tab: 'pdf',
+      files: {}
+    };
+
+    async function init() {
+      let data = null;
+      try {
+        const res = await fetch('/api/problems');
+        if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+          data = await res.json();
+          state.mode = 'server';
+        }
+      } catch { }
+
+      if (!data) {
+        const res = await fetch('./manifest.json');
+        data = await res.json();
+        state.mode = 'static';
+      }
+
+      applyLoadedData(data);
+    }
+
+    const LOCAL_STORAGE_KEY = 'pedit_saved_local_problems_v1';
+
+    function saveLocalProblemsToStorage() {
+      const locals = state.problems
+        .filter(p => p.localFiles)
+        .map(p => {
+          const compactFiles = {};
+          for (const [k, v] of Object.entries(p.localFiles || {})) {
+            if (k.startsWith('private-') && (k.endsWith('.inp') || k.endsWith('.cor'))) continue;
+            if (typeof v === 'string' && v.length <= 100000) compactFiles[k] = v;
+          }
+          return {
+            id: p.id,
+            name: p.name,
+            relPath: p.relPath,
+            title: p.title,
+            languages: p.languages,
+            pdfs: {},
+            localFiles: compactFiles
+          };
+        });
+      while (locals.length) {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(locals));
+          return;
+        } catch {
+          locals.shift();
+        }
+      }
+      try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch { }
+    }
+
+    function loadLocalProblemsFromStorage() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function updateClearButton() {
+      const btn = document.getElementById('clearLocalPbmBtn');
+      if (btn) btn.hidden = !state.problems.some(p => p.localFiles);
+    }
+
+    function applyLoadedData(data) {
+      state.baseProblems = data.problems || [];
+      state.baseSourceLabel = data.sourceLabel || data.root || 'demo-problems/';
+      const savedLocals = loadLocalProblemsFromStorage();
+      const byId = new Map(state.baseProblems.map(p => [p.id, p]));
+      for (const item of savedLocals) byId.set(item.id, item);
+      state.problems = Array.from(byId.values());
+      state.sourceLabel = savedLocals.length
+        ? `${state.problems.length} problem(s) loaded (saved locally)`
+        : state.baseSourceLabel;
+      document.getElementById('sourceLabel').textContent = state.sourceLabel;
+      document.getElementById('modeBadge').textContent = state.mode === 'server' ? 'Live Bun Server' : 'Static Pages';
+
+      updateClearButton();
+      renderList();
+
+      const firstLocal = savedLocals[0];
+      const firstWithPdf = firstLocal || state.problems.find(p => Object.keys(p.pdfs || {}).length > 0) || state.problems[0];
+      if (firstWithPdf) selectProblem(firstWithPdf.id);
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = document.getElementById('problemList');
+      list.innerHTML = '';
+      const filtered = state.problems.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || (p.relPath || '').toLowerCase().includes(q)
+      );
+
+      for (const p of filtered) {
+        const btn = document.createElement('button');
+        btn.className = 'prob-item' + (state.selected?.id === p.id ? ' active' : '');
+        const pdfCount = Object.keys(p.pdfs || {}).length;
+        btn.innerHTML = `
+          <span class="prob-title">${escapeHtml(p.title || p.name)}</span>
+          <span class="prob-meta">
+            <span>${escapeHtml(p.relPath || p.name)}</span>
+            <span>${p.languages.join(', ') || '-'}${pdfCount ? ' • PDF' : ''}</span>
+          </span>`;
+        btn.onclick = () => selectProblem(p.id);
+        list.appendChild(btn);
+      }
+    }
+
+    async function selectProblem(id) {
+      const p = state.problems.find(x => x.id === id);
+      if (!p) return;
+      state.selected = p;
+      state.lang = p.languages[0] || Object.keys(p.pdfs || {})[0] || 'en';
+      renderList();
+      renderToolbar();
+      await loadFiles();
+      renderContent();
+    }
+
+    function renderToolbar() {
+      const p = state.selected;
+      if (!p) return;
+      document.getElementById('selectedTitle').textContent = `${p.title} (${p.name})`;
+      const langsEl = document.getElementById('langButtons');
+      langsEl.innerHTML = '';
+      for (const l of p.languages) {
+        const b = document.createElement('button');
+        b.className = 'btn' + (state.lang === l ? ' active' : '');
+        b.textContent = l.toUpperCase();
+        b.onclick = () => {
+          state.lang = l;
+          renderToolbar();
+          renderContent();
+        };
+        langsEl.appendChild(b);
+      }
+    }
+
+    async function loadFiles() {
+      const p = state.selected;
+      if (!p) return;
+      if (p.localFiles) {
+        state.files = p.localFiles;
+        return;
+      }
+      const url = state.mode === 'server' ? `/api/problems/${encodeURIComponent(p.id)}/files` : p.filesUrl;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        state.files = data.files || {};
+      } catch {
+        state.files = {};
+      }
+    }
+
+    function currentPdfUrl() {
+      const p = state.selected;
+      if (!p) return null;
+      if (p.localFiles) {
+        return p.pdfs?.[state.lang] || (!p.languages?.includes(state.lang) ? Object.values(p.pdfs || {})[0] : null) || null;
+      }
+      if (state.mode === 'server') {
+        return `/api/problems/${encodeURIComponent(p.id)}/pdf?lang=${encodeURIComponent(state.lang || 'en')}`;
+      }
+      return p.pdfs?.[state.lang] || Object.values(p.pdfs || {})[0] || null;
+    }
+
+    let browserPdfDepsPromise = null;
+    function ensureBrowserPdfDeps() {
+      if (browserPdfDepsPromise) return browserPdfDepsPromise;
+      browserPdfDepsPromise = (async () => {
+        if (!document.getElementById('katex-css')) {
+          const link = document.createElement('link');
+          link.id = 'katex-css';
+          link.rel = 'stylesheet';
+          link.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+          document.head.appendChild(link);
+        }
+        const loadScript = (src) => new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+        if (!window.katex) {
+          await loadScript('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js');
+        }
+        if (!window.html2pdf) {
+          await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+        }
+      })();
+      return browserPdfDepsPromise;
+    }
+
+    function renderMathHtml(tex) {
+      const renderKatex = (expr, displayMode) => {
+        if (window.katex) {
+          try {
+            return window.katex.renderToString(expr.trim(), { displayMode, throwOnError: false });
+          } catch {}
+        }
+        return `<code>${escapeHtml(expr.trim())}</code>`;
+      };
+      let out = tex
+        .replace(/\\begin\{htmlonly\}[\s\S]*?\\end\{htmlonly\}/g, '')
+        .replace(/\\begin\{latexonly\}|\\end\{latexonly\}/g, '')
+        .replace(/\\medskip|\\smallskip|\\bigskip/g, '<br/>')
+        .replace(/\\,/g, '&thinsp;')
+        .replace(/\\ldots/g, '...')
+        .replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>')
+        .replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>')
+        .replace(/\\texttt\{([^{}]*)\}/g, '<code>$1</code>')
+        .replace(/\\url\{([^{}]*)\}/g, '<a href="$1">$1</a>')
+        .replace(/\\begin\{itemize\}/g, '<ul>').replace(/\\end\{itemize\}/g, '</ul>')
+        .replace(/\\begin\{enumerate\}/g, '<ol>').replace(/\\end\{enumerate\}/g, '</ol>')
+        .replace(/\\item\s+/g, '<li>');
+      out = out.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => `<div style="margin:0.5rem 0;text-align:center;">${renderKatex(m, true)}</div>`);
+      out = out.replace(/\$([^$]+)\$/g, (_, m) => renderKatex(m, false));
+      out = out.replace(/\n\s*\n/g, '</p><p>');
+      return `<p>${out}</p>`;
+    }
+
+    function buildClientStatementHtml(p, lang) {
+      const texKey = `problem.${lang}.tex`;
+      const altTexKey = Object.keys(p.localFiles || {}).find(k => /^problem\.[a-z]{2}\.tex$/.test(k));
+      const tex = p.localFiles?.[texKey] || (altTexKey ? p.localFiles[altTexKey] : '') || '';
+      const titleMatch = /\\Problem\{([^{}]*)\}/.exec(tex);
+      const title = p.title || (titleMatch ? titleMatch[1].trim() : p.name.replace(/\.pbm$/, ''));
+
+      const labels = {
+        en: { Statement: 'Statement', Input: 'Input', Output: 'Output', Observation: 'Observation', Precondition: 'Precondition', Author: 'Author', Samples: 'Sample Input / Output' },
+        ca: { Statement: 'Enunciat', Input: 'Entrada', Output: 'Sortida', Observation: 'Observació', Precondition: 'Precondició', Author: 'Autor', Samples: 'Exemples' },
+        es: { Statement: 'Enunciado', Input: 'Entrada', Output: 'Salida', Observation: 'Observación', Precondition: 'Precondición', Author: 'Autor', Samples: 'Ejemplos' }
+      }[lang] || { Statement: 'Statement', Input: 'Input', Output: 'Output', Observation: 'Observation', Precondition: 'Precondition', Author: 'Author', Samples: 'Samples' };
+
+      const markerRe = /\\(Statement|Observation|Input|Output|Precondition|Author)\b/g;
+      const matches = Array.from(tex.matchAll(markerRe));
+      const sections = [];
+      for (let i = 0; i < matches.length; i++) {
+        const start = matches[i].index + matches[i][0].length;
+        const end = i + 1 < matches.length ? matches[i + 1].index : tex.length;
+        let body = tex.slice(start, end)
+          .replace(/\\Sample(One|Two)Col/g, '')
+          .replace(/\\Sample\b/g, '')
+          .replace(/\\begin\{verbatim\}[\s\S]*?\\end\{verbatim\}/g, '')
+          .trim();
+        if (!body) continue;
+        const key = matches[i][1];
+        sections.push({ heading: labels[key] || key, html: renderMathHtml(body) });
+      }
+      if (!sections.length && tex.trim()) {
+        sections.push({ heading: labels.Statement, html: renderMathHtml(tex) });
+      }
+
+      const sampleInps = Object.keys(p.localFiles || {}).filter(k => k.includes('sample') && k.endsWith('.inp')).sort();
+      const samplesHtml = sampleInps.map((inp, idx) => {
+        const cor = inp.replace(/\.inp$/, '.cor');
+        const inpText = p.localFiles[inp] || '';
+        const corText = p.localFiles[cor] || '(not generated yet)';
+        return `
+          <div style="margin-bottom:10px;page-break-inside:avoid;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:4px;color:#333;">${escapeHtml(inp.replace(/\.inp$/, '') || ('Sample ' + (idx + 1)))}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <pre style="margin:0;padding:8px;background:#f7f9fb;border:1px solid #d0d7de;border-radius:4px;font-size:11px;white-space:pre-wrap;font-family:monospace;">${escapeHtml(inpText)}</pre>
+              <pre style="margin:0;padding:8px;background:#f7f9fb;border:1px solid #d0d7de;border-radius:4px;font-size:11px;white-space:pre-wrap;font-family:monospace;">${escapeHtml(corText)}</pre>
+            </div>
+          </div>`;
+      }).join('');
+
+      return `
+        <div style="font-family:Georgia,'Times New Roman',serif;color:#111;padding:10px 18px;line-height:1.55;font-size:13.5px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:14px;">
+            <h1 style="margin:0;font-size:21px;font-family:system-ui,-apple-system,sans-serif;">${escapeHtml(title)}</h1>
+            <span style="font-size:11px;color:#555;font-family:system-ui,sans-serif;">JUTGE.ORG • ${escapeHtml(lang.toUpperCase())}</span>
+          </div>
+          ${sections.map(s => `<h2 style="font-size:14.5px;margin:14px 0 6px;font-family:system-ui,-apple-system,sans-serif;color:#1f2328;">${escapeHtml(s.heading)}</h2><div>${s.html}</div>`).join('')}
+          ${samplesHtml ? `<h2 style="font-size:14.5px;margin:16px 0 8px;font-family:system-ui,-apple-system,sans-serif;color:#1f2328;">${escapeHtml(labels.Samples)}</h2>${samplesHtml}` : ''}
+        </div>`;
+    }
+
+    let activeCompileKey = null;
+    async function compileLocalPdf(p, lang) {
+      const key = `${p.id}::${lang}`;
+      if (activeCompileKey === key) return;
+      activeCompileKey = key;
+      const area = document.getElementById('contentArea');
+      area.innerHTML = `<div class="empty"><strong>Compiling PDF statement (${escapeHtml(lang.toUpperCase())})...</strong><p style="margin-top:0.4rem;">Rendering LaTeX math and samples locally in your browser (nothing is uploaded).</p></div>`;
+      try {
+        await ensureBrowserPdfDeps();
+        const wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:fixed;left:-10000px;top:0;width:740px;background:#fff;z-index:-1;';
+        wrapper.innerHTML = buildClientStatementHtml(p, lang);
+        document.body.appendChild(wrapper);
+        const blob = await window.html2pdf().set({
+          margin: 10,
+          filename: `${p.name}.${lang}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(wrapper.firstElementChild).outputPdf('blob');
+        document.body.removeChild(wrapper);
+        const blobUrl = URL.createObjectURL(blob);
+        p.pdfs = p.pdfs || {};
+        p.pdfs[lang] = blobUrl;
+        if (state.selected?.id === p.id && state.lang === lang && state.tab === 'pdf') {
+          const openLink = document.getElementById('openPdfLink');
+          openLink.hidden = false;
+          openLink.href = blobUrl;
+          area.innerHTML = `<iframe src="${blobUrl}"></iframe>`;
+        }
+      } catch (err) {
+        if (state.selected?.id === p.id && state.tab === 'pdf') {
+          area.innerHTML = `<div class="empty">Could not compile PDF in browser (${escapeHtml(err?.message || err)}).<div style="margin-top:0.75rem;"><button class="btn primary" type="button" id="switchToTexBtn">View LaTeX Statement</button></div></div>`;
+          const btn = document.getElementById('switchToTexBtn');
+          if (btn) btn.onclick = () => { state.tab = 'tex'; renderContent(); };
+        }
+      } finally {
+        if (activeCompileKey === key) activeCompileKey = null;
+      }
+    }
+
+    function updateTabs() {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === state.tab);
+      });
+    }
+
+    function renderContent() {
+      updateTabs();
+      const area = document.getElementById('contentArea');
+      const openLink = document.getElementById('openPdfLink');
+      const p = state.selected;
+      if (!p) return;
+
+      const pdfUrl = currentPdfUrl();
+      openLink.hidden = !pdfUrl;
+      openLink.href = pdfUrl || '#';
+
+      if (state.tab === 'pdf') {
+        if (!pdfUrl) {
+          const hasTex = p.localFiles && Object.keys(p.localFiles).some(k => /^problem\.[a-z]{2}\.tex$/.test(k));
+          if (hasTex) {
+            compileLocalPdf(p, state.lang || p.languages?.[0] || 'en');
+            return;
+          }
+          area.innerHTML = `<div class="empty">No precompiled PDF found in this folder (${escapeHtml(state.lang || 'en')}). Run <code>pedit pdf &lt;problem.pbm&gt;</code> locally to build its PDF.<div style="margin-top:0.75rem;"><button class="btn primary" type="button" id="switchToTexBtn">View LaTeX Statement</button></div></div>`;
+          const btn = document.getElementById('switchToTexBtn');
+          if (btn) btn.onclick = () => { state.tab = 'tex'; renderContent(); };
+        } else {
+          area.innerHTML = `<iframe src="${pdfUrl}"></iframe>`;
+        }
+        return;
+      }
+
+      if (state.tab === 'tex') {
+        const key = `problem.${state.lang}.tex`;
+        const alt = Object.keys(state.files).find(k => /^problem\.[a-z]{2}\.tex$/.test(k));
+        area.innerHTML = `<pre>${escapeHtml(state.files[key] || (alt ? state.files[alt] : 'No .tex statement found.'))}</pre>`;
+        return;
+      }
+
+      if (state.tab === 'solution') {
+        const sols = Object.entries(state.files).filter(([k]) => k.startsWith('solution'));
+        const text = sols.length ? sols.map(([k, v]) => `=== ${k} ===\n${v}`).join('\n\n') : 'No solution file found.';
+        area.innerHTML = `<pre>${escapeHtml(text)}</pre>`;
+        return;
+      }
+    }
+
+    async function ingestPbmEntries(grouped, rootLabel) {
+      if (!grouped.size) {
+        alert('No .pbm folder found inside the selected directory.');
+        return;
+      }
+
+      const loaded = [];
+      for (const [pbmRel, entries] of grouped.entries()) {
+        const pbmName = pbmRel.split('/').pop();
+        const langs = new Set();
+        const pdfs = {};
+        const localFiles = {};
+        let title = pbmName.replace(/\.pbm$/, '');
+
+        for (const { inner, file } of entries) {
+          if (inner === 'problem.yml' || inner.endsWith('/problem.yml')) continue;
+          if (inner.includes('/') && !/^[a-z]{2}\/[^/]+$/.test(inner)) continue;
+          const base = inner.split('/').pop();
+          const pdfM = /^problem\.([a-z]{2})\.pdf$/.exec(base);
+          if (pdfM) {
+            langs.add(pdfM[1]);
+            pdfs[pdfM[1]] = URL.createObjectURL(file);
+            continue;
+          }
+          if (base === 'problem.pdf' || base === 'statement.pdf') {
+            langs.add('en');
+            if (!pdfs.en) pdfs.en = URL.createObjectURL(file);
+            continue;
+          }
+          const texM = /^problem\.([a-z]{2})\.tex$/.exec(base);
+          if (texM) langs.add(texM[1]);
+          const ymlM = /^problem\.([a-z]{2})\.yml$/.exec(base);
+          if (ymlM) langs.add(ymlM[1]);
+
+          if (base.startsWith('private-') && (base.endsWith('.inp') || base.endsWith('.cor'))) continue;
+          if (/\.(tex|yml|cc|cpp|py|hs|clj|ts|inp|cor|ops|md)$/.test(base) && file.size <= 262144) {
+            const txt = await file.text();
+            localFiles[base] = txt;
+            if (ymlM) {
+              const tM = /^title:\s*(.+)$/m.exec(txt);
+              if (tM && (ymlM[1] === 'en' || title === pbmName.replace(/\.pbm$/, ''))) {
+                title = tM[1].trim().replace(/^["']|["']$/g, '');
+              }
+            }
+          }
+        }
+
+        loaded.push({
+          id: 'local__' + pbmRel,
+          name: pbmName,
+          relPath: pbmRel,
+          title,
+          languages: Array.from(langs).sort(),
+          pdfs,
+          localFiles
+        });
+      }
+
+      const byId = new Map(state.problems.map(p => [p.id, p]));
+      for (const item of loaded) {
+        const prev = byId.get(item.id);
+        if (prev && prev.pdfs) {
+          for (const url of Object.values(prev.pdfs)) {
+            if (typeof url === 'string' && url.startsWith('blob:')) URL.revokeObjectURL(url);
+          }
+        }
+        byId.set(item.id, item);
+      }
+      state.problems = Array.from(byId.values()).sort((a, b) => (a.relPath || a.name).localeCompare(b.relPath || b.name));
+      state.sourceLabel = `${state.problems.length} problem(s) loaded (+ ${rootLabel})`;
+      document.getElementById('sourceLabel').textContent = state.sourceLabel;
+      saveLocalProblemsToStorage();
+      updateClearButton();
+      renderList();
+      if (loaded[0]) selectProblem(loaded[0].id);
+    }
+
+    async function collectFromDirectoryHandle(dirHandle, prefix, grouped, depth = 0) {
+      if (depth > 4) return;
+      const curPath = prefix ? `${prefix}/${dirHandle.name}` : dirHandle.name;
+      const directFiles = [];
+      const subDirs = [];
+      for await (const [name, handle] of dirHandle.entries()) {
+        if (handle.kind === 'file') {
+          directFiles.push({ inner: name, file: await handle.getFile() });
+        } else if (handle.kind === 'directory' && !name.startsWith('.') && name !== 'node_modules' && name !== 'private-problems') {
+          subDirs.push(handle);
+        }
+      }
+      const looksLikePbm =
+        dirHandle.name.endsWith('.pbm') ||
+        directFiles.some(f => f.inner === 'handler.yml' || /^problem\.[a-z]{2}\.tex$/.test(f.inner));
+      if (looksLikePbm) {
+        for (const sub of subDirs) {
+          if (/^[a-z]{2}$/.test(sub.name)) {
+            for await (const [subName, subHandle] of sub.entries()) {
+              if (subHandle.kind === 'file') {
+                directFiles.push({ inner: `${sub.name}/${subName}`, file: await subHandle.getFile() });
+              }
+            }
+          }
+        }
+        grouped.set(curPath, directFiles);
+        return;
+      }
+      for (const sub of subDirs) {
+        await collectFromDirectoryHandle(sub, curPath, grouped, depth + 1);
+      }
+    }
+
+    async function collectFromEntry(entry, prefix, grouped, depth = 0) {
+      if (depth > 4 || !entry) return;
+      if (!entry.isDirectory) return;
+      const curPath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const reader = entry.createReader();
+      const children = await new Promise((resolve) => {
+        const all = [];
+        const readBatch = () => reader.readEntries((batch) => {
+          if (!batch.length) resolve(all);
+          else { all.push(...batch); readBatch(); }
+        }, () => resolve(all));
+        readBatch();
+      });
+
+      const directFiles = [];
+      const subDirs = [];
+      for (const ch of children) {
+        if (ch.isFile) {
+          const file = await new Promise((res) => ch.file(res));
+          directFiles.push({ inner: ch.name, file });
+        } else if (ch.isDirectory && !ch.name.startsWith('.') && ch.name !== 'node_modules' && ch.name !== 'private-problems') {
+          subDirs.push(ch);
+        }
+      }
+      const looksLikePbm =
+        entry.name.endsWith('.pbm') ||
+        directFiles.some(f => f.inner === 'handler.yml' || /^problem\.[a-z]{2}\.tex$/.test(f.inner));
+      if (looksLikePbm) {
+        for (const sub of subDirs) {
+          if (/^[a-z]{2}$/.test(sub.name)) {
+            const subReader = sub.createReader();
+            const subChildren = await new Promise((resolve) => {
+              const all = [];
+              const readBatch = () => subReader.readEntries((batch) => {
+                if (!batch.length) resolve(all);
+                else { all.push(...batch); readBatch(); }
+              }, () => resolve(all));
+              readBatch();
+            });
+            for (const sch of subChildren) {
+              if (sch.isFile) {
+                const file = await new Promise((res) => sch.file(res));
+                directFiles.push({ inner: `${sub.name}/${sch.name}`, file });
+              }
+            }
+          }
+        }
+        grouped.set(curPath, directFiles);
+        return;
+      }
+      for (const sub of subDirs) {
+        await collectFromEntry(sub, curPath, grouped, depth + 1);
+      }
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.style.background = '#ddf4ff';
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.style.background = '#f8fafc';
+    });
+    dropZone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropZone.style.background = '#f8fafc';
+      const items = Array.from(e.dataTransfer?.items || []);
+      const grouped = new Map();
+      for (const item of items) {
+        const entry = item.webkitGetAsEntry?.();
+        if (entry) await collectFromEntry(entry, '', grouped);
+      }
+      if (grouped.size) {
+        await ingestPbmEntries(grouped, 'dropped folder');
+      } else {
+        alert('Drop a .pbm problem folder (or a folder containing .pbm folders).');
+      }
+    });
+
+    document.getElementById('clearLocalPbmBtn').addEventListener('click', () => {
+      for (const p of state.problems) {
+        if (p.localFiles && p.pdfs) {
+          for (const url of Object.values(p.pdfs)) {
+            if (typeof url === 'string' && url.startsWith('blob:')) URL.revokeObjectURL(url);
+          }
+        }
+      }
+      try { localStorage.removeItem(LOCAL_STORAGE_KEY); } catch { }
+      state.problems = [...(state.baseProblems || [])];
+      state.sourceLabel = state.baseSourceLabel || 'demo-problems/';
+      document.getElementById('sourceLabel').textContent = state.sourceLabel;
+      updateClearButton();
+      renderList();
+      if (state.problems[0]) {
+        selectProblem(state.problems[0].id);
+      } else {
+        state.selected = null;
+        document.getElementById('selectedTitle').textContent = 'Select a problem';
+        document.getElementById('contentArea').innerHTML = '<div class="empty">Select a problem from the left list.</div>';
+      }
+    });
+
+    document.getElementById('openLocalPbmBtn').addEventListener('click', async () => {
+      if (typeof window.showDirectoryPicker === 'function') {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          const grouped = new Map();
+          await collectFromDirectoryHandle(dirHandle, '', grouped);
+          await ingestPbmEntries(grouped, dirHandle.name);
+        } catch (err) {
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+          document.getElementById('localPbmPicker').click();
+        }
+      } else {
+        document.getElementById('localPbmPicker').click();
+      }
+    });
+
+    document.getElementById('localPbmPicker').addEventListener('change', async (e) => {
+      const fileList = Array.from(e.target.files || []);
+      if (!fileList.length) return;
+
+      const grouped = new Map();
+      for (const f of fileList) {
+        const rel = f.webkitRelativePath || f.name;
+        const parts = rel.split('/');
+        const pbmIdx = parts.findIndex(seg => seg.endsWith('.pbm'));
+        if (pbmIdx === -1) continue;
+        const pbmRel = parts.slice(0, pbmIdx + 1).join('/');
+        const inner = parts.slice(pbmIdx + 1).join('/');
+        if (!grouped.has(pbmRel)) grouped.set(pbmRel, []);
+        grouped.get(pbmRel).push({ inner, file: f });
+      }
+      await ingestPbmEntries(grouped, fileList[0].webkitRelativePath.split('/')[0] || 'folder');
+      e.target.value = '';
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => { state.tab = t.dataset.tab; renderContent(); });
+    });
+
+    init();
+  </script>
+</body>
+
+</html>
