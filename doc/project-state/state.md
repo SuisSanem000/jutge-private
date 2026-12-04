@@ -37,7 +37,8 @@
 | Phase | Deliverable | Dates | Status |
 |---|---|---|---|
 | [01-demo-20261112](../../projects/01-demo-20261112/README.md) | `.pbm` demo (`dominant-peaks.pbm`), Claude task, explanations, and Nov 12 presentation | 2026-11-11 – 2026-11-12 | Completed |
-| [02-pedit-cli-and-viewer](../../projects/02-pedit-cli-and-viewer/doc/readme.md) | `pedit` CLI & PDF Problem Viewer | 2026-11-26 – 2026-11-27 | Ready for Demo |
+| [02-pedit-cli-and-viewer](../../projects/02-pedit-cli-and-viewer/doc/readme.md) | `pedit` CLI & PDF Problem Viewer (Minimum Viable Product) | 2026-11-26 – 2026-12-04 | MVP Ready for Dec 4 Meeting |
+| `03-final-pedit-release` | Full-featured `pedit` CLI & PDF Viewer from [`next-week-todo.md`](../../projects/02-pedit-cli-and-viewer/doc/next-week-todo.md) | Next Week (Final Phase) | Planned (Final Phase) |
 
 ---
 
@@ -60,3 +61,4 @@
 - **2026-10-27:** Jordi added private exam problems (`private-problems/`) to `problem-editor`.
 - **2026-11-12:** Phase 1 demo (`dominant-peaks.pbm`) presented; direction pivoted from rewriting `jtk` to building `pedit` on top of unmodified `jtk`, OpenRouter SDK, and a minimal problem-viewer web UI.
 - **2026-11-26 – 2026-11-27:** Implemented `pedit` CLI + Problem PDF Viewer in `projects/02-pedit-cli-and-viewer/problem-editor/pedit/`, verified OpenRouter (`openai/gpt-4o-mini`) + `jtk` closed loop, deployed public demo on `SuisSanem000/pedit-demo` GitHub Pages, and kept `jutge-org/problem-editor` at `6779486` pending demo sign-off.
+- **2026-12-04 (Meeting MVP Prep):** Trimmed `pedit` CLI (10 commands) and PDF Viewer (3 tabs) to a rock-solid MVP for tonight's supervisor meeting; saved full remaining features to `projects/02-pedit-cli-and-viewer/doc/next-week-todo.md` for **Phase 03 (Next Week — Final Phase)**; cleaned/untracked `doc/core-topics/problem-editor-en/` and `.cache_ggshield` from public `jutge-private`; mirrored MVP to `SuisSanem000/pedit-demo`.

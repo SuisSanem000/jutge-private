@@ -21,9 +21,8 @@ doc/
 ├── project-state/       # Current mandate, meeting decisions, phases, and skill tracker
 │   ├── state.md
 │   └── learning.md
-├── core-topics/         # Platform workflows & English problem-editor translation
-│   ├── upload-workflow.md
-│   └── problem-editor-en/
+├── core-topics/         # Platform workflows
+│   └── upload-workflow.md
 └── understanding/       # Domain, .pbm format, and jtk reference briefs
     ├── 01-ecosystem.md
     ├── 02-jtk-arch.md
@@ -38,5 +37,5 @@ doc/
 |---|---|
 | AI Assistant | [Start Here](./ai-assistant/start-here.md) • [AI Assistant Rules](./ai-assistant/rules.md) • [Sync `problem-editor`](./ai-assistant/sync-problem-editor.md) |
 | Project State | [Current State & Decisions](./project-state/state.md) • [Learning Tracker](./project-state/learning.md) |
-| Core Topics | [Upload Workflow](./core-topics/upload-workflow.md) • [Problem Editor (EN)](./core-topics/problem-editor-en/readme.md) |
+| Core Topics | [Upload Workflow](./core-topics/upload-workflow.md) |
 | Understanding | [01 Ecosystem](./understanding/01-ecosystem.md) • [02 jtk Arch & Debt](./understanding/02-jtk-arch.md) • [03 `.pbm` Format](./understanding/03-pbm-format.md) • [04 AI Gen](./understanding/04-ai-generation.md) • [05 Commands](./understanding/05-commands-glossary.md) |

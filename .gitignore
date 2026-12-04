@@ -5,6 +5,7 @@ private-local/
 jutge_repos/
 **/jutge_repos/
 **/problem-editor/
+doc/core-topics/problem-editor-en/
 
 # Ignore Jutge problem.yml files (contain server email + passcode credentials)
 **/problem.yml
