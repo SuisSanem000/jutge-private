@@ -16,7 +16,7 @@
 
 ## 1. Big Picture: What We Are Presenting Tonight
 
-- **Goal from Nov 12 meeting:** Keep `jtk` untouched (`@jutge.org/toolkit 4.4.50`) as the deterministic backend, and build our own AI problem-authoring CLI + lightweight web PDF viewer around it.
+- **Goal from last meeting:** Keep `jtk` untouched (`@jutge.org/toolkit 4.4.50`) as the deterministic backend, and build our own AI problem-authoring CLI + lightweight web PDF viewer around it.
 - **Today's MVP:** Two **completely separate, self-contained tools** inside `projects/02-pedit-cli-and-viewer/` (mirrored identically to [SuisSanem000/pedit-demo](https://github.com/SuisSanem000/pedit-demo)):
   1. **`pedit-cli/`** — Terminal AI problem editor & `.pbm` inspector.
   2. **`pedit-viewer/`** — Minimal single-page Problem PDF Viewer (local Bun server + live GitHub Pages).

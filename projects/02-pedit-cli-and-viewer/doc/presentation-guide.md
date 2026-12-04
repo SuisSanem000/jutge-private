@@ -23,7 +23,7 @@
 
 - **Why Markdown (`.md`)?**
   1. LLMs read Markdown headings, lists, and code blocks natively.
-  2. Professors and teachers can read and edit rules in plain English without touching TypeScript code (directly matching the Nov 12 request to move boilerplate out of prompts).
+  2. Professors and teachers can read and edit rules in plain English without touching TypeScript code (directly matching the last meeting request to move boilerplate out of prompts).
   3. Modular and easy to inspect (`pedit-cli/skills/`):
      - `system-prompt.md`: JSON output format + `.pbm` rules.
      - `authoring-skill.md`: `.pbm` folder layout, LaTeX macros, and `jtk` verification.
@@ -38,8 +38,8 @@
 
 ## 3. How to Present Them Tonight (3-Minute Script)
 
-1. **Start with the Nov 12 connection (30 sec):**
-   - *"After Nov 12, we kept `jtk` untouched and built two separate, self-contained MVP tools: `pedit-cli` and `pedit-viewer`."*
+1. **Start with the last meeting connection (30 sec):**
+   - *"After our last meeting, we kept `jtk` untouched and built two separate, self-contained MVP tools: `pedit-cli` and `pedit-viewer`."*
 2. **Show `pedit-cli` in terminal + `pedit-cli/skills/` (60 sec):**
    - Run `bun run src/index.ts --help`, `list --dir ../demo-problems`, `status ../demo-problems/sum-evens.pbm`, and `lint ../demo-problems/sum-evens.pbm --json`.
    - Open `pedit-cli/skills/authoring-skill.md` briefly to show how rules live in clean `.md` files outside user prompts.
