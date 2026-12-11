@@ -1,76 +1,54 @@
-# Professor Demo Checklist (Local + Online)
+# Professor Demo Checklist (v1 + v2)
 
-> Private runbook inside `projects/02-pedit-cli-and-viewer/doc/` (excluded from `pedit-demo`).
+> Private runbook in `projects/02-pedit-cli-and-viewer/doc/` (excluded from `pedit-demo`). The same checklist is also embedded under the v2 section in `README.md`.
 
 ## Table of Contents
 
-- [1. Local Check — `pedit-cli` (Terminal)](#1-local-check--pedit-cli-terminal)
-- [2. Local Check — `pedit-viewer` (Browser)](#2-local-check--pedit-viewer-browser)
-- [3. Online Check — GitHub Pages & Actions](#3-online-check--github-pages--actions)
+- [1. Terminal Demo — `pedit-cli` (v1 + v2)](#1-terminal-demo--pedit-cli-v1--v2)
+- [2. Local Viewer Demo — `pedit-viewer` + Live Sync](#2-local-viewer-demo--pedit-viewer--live-sync)
+- [3. Online Demo — GitHub Pages & Actions](#3-online-demo--github-pages--actions)
 
 ---
 
-## 1. Local Check — `pedit-cli` (Terminal)
-
-1. **Enter `pedit-cli/` and run unit tests** (proves safety guards, skills loading, and MVP commands pass):
+## 1. Terminal Demo — `pedit-cli` (v1 + v2)
 
 ```bash
 cd projects/02-pedit-cli-and-viewer/pedit-cli
-bun test
+bun test                                                              # 7 pass, 0 fail
+bun run src/index.ts --help                                           # all v1 + v2 commands
+bun run src/index.ts status ../demo-problems/sum-evens.pbm            # problem summary
+bun run src/index.ts show ../demo-problems/sum-evens.pbm problem.yml  # proves problem.yml is blocked
+bun run src/index.ts presets                                          # 6 teacher presets
+bun run src/index.ts verify ../demo-problems/sum-evens.pbm --json     # jtk verify wrapper
 ```
 
-2. **Show CLI commands & inspect a problem** (proves `pedit-cli` wraps unmodified `jtk` without needing an API key):
+Live AI + diff preview (with key saved via `pedit login`):
 
 ```bash
-bun run src/index.ts --help
-bun run src/index.ts list --dir ../demo-problems
-bun run src/index.ts status ../demo-problems/sum-evens.pbm
-bun run src/index.ts show ../demo-problems/sum-evens.pbm problem.en.tex
-bun run src/index.ts lint ../demo-problems/sum-evens.pbm --json
-```
-
-3. **Show security guard** (proves `pedit show` blocks reading `problem.yml` credentials):
-
-```bash
-bun run src/index.ts show ../demo-problems/sum-evens.pbm problem.yml
-```
-
-4. **Save your OpenRouter key once and run live AI authoring** (proves closed-loop AI creation + `jtk` verification):
-
-```bash
-bun run src/index.ts login "<your-openrouter-key>"
-bun run src/index.ts create /tmp/test-sum.pbm "Read two integers a and b and print a+b." --json
-bun run src/index.ts edit /tmp/test-sum.pbm "Add edge case samples for zero and negative numbers." --json
-rm -rf /tmp/test-sum.pbm
+bun run src/index.ts edit ../demo-problems/sum-evens.pbm --preset add-edge-tests --dry-run
+bun run src/index.ts chat ../demo-problems/sum-evens.pbm
 ```
 
 ---
 
-## 2. Local Check — `pedit-viewer` (Browser)
-
-1. **Start the local viewer server** (shows `pedit-viewer` running separately from `pedit-cli`):
+## 2. Local Viewer Demo — `pedit-viewer` + Live Sync
 
 ```bash
 cd ../pedit-viewer
 bun run src/viewer-server.ts --dir ../demo-problems --port 3456
 ```
 
-2. **Open `http://localhost:3456` in your browser:**
-   - Check the **`Live Bun Server`** badge and `sum-evens.pbm` in the left list.
-   - Click through the 3 tabs (**PDF Statement**, **LaTeX**, **Solution**) to show clean inspection.
+1. Open `http://localhost:3456` (`Live Bun Server` + `Live Sync` badges).
+2. Click through the **5 tabs**: **Statement**, **Samples**, **LaTeX**, **Solution**, **Details**.
+3. Toggle **Split View** (`s`) and **Dark/Light** (`t`).
+4. Click **`jtk verify`** or **`jtk lint`** in the toolbar and show the output under **Details**.
 
 ---
 
-## 3. Online Check — GitHub Pages & Actions
+## 3. Online Demo — GitHub Pages & Actions
 
-1. **Check the latest GitHub Actions build** (proves automatic static export & CLI packaging):
-   - Open [https://github.com/SuisSanem000/pedit-demo/actions](https://github.com/SuisSanem000/pedit-demo/actions) and confirm the latest `Deploy GitHub Pages` run is green.
-2. **Open the live public demo** (proves zero-backend teacher review in the browser):
-   - Open [https://suissanem000.github.io/pedit-demo/](https://suissanem000.github.io/pedit-demo/).
-3. **Test CLI download:**
-   - Click **Download CLI (`pedit-cli.tar.gz`)** to show teachers can grab the CLI directly.
-4. **Test drag-and-drop & browser PDF compilation:**
-   - Drag and drop a local `.pbm` folder onto the sidebar (nothing is uploaded).
-   - Confirm the new problem appears **on top** and renders its PDF statement.
-5. **Test refresh persistence & Clear:**
-   - Refresh the browser page and confirm the list order stays the same, then click **Clear** to reset.
+1. Open [GitHub Actions](https://github.com/SuisSanem000/pedit-demo/actions) -> latest `Deploy GitHub Pages` run is green.
+2. Open [Live Demo](https://suissanem000.github.io/pedit-demo/) -> `Static Pages` badge, `sum-evens.pbm` loads.
+3. Click **Download CLI** -> downloads `pedit-cli.tar.gz`.
+4. Drag and drop a local `.pbm` folder -> compiles PDF in-browser (no upload), appears at top, persists on refresh, resets with **Clear**.
+
